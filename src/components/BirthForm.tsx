@@ -10,6 +10,7 @@ import { searchNominatimLocations } from '../services/nominatim';
 interface BirthFormProps {
   lang: Lang;
   onLangChange: (lang: Lang) => void;
+  hideLangSwitch?: boolean;
   value: BirthInput;
   resolvedTime: ResolvedUtcTime;
   onSubmit: (next: BirthInput) => void;
@@ -19,6 +20,7 @@ interface BirthFormProps {
 export function BirthForm({
   lang,
   onLangChange,
+  hideLangSwitch = false,
   value,
   resolvedTime,
   onSubmit,
@@ -66,7 +68,7 @@ export function BirthForm({
 
   useEffect(() => {
     function handleOutsideClick(e: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+      if (dropdownRef.current && !e.composedPath().includes(dropdownRef.current)) {
         setDropdownOpen(false);
       }
     }
@@ -205,6 +207,7 @@ export function BirthForm({
         </div>
 
         {/* Çift dil seçici (normal ve ?embed=1 modlarının ikisinde de erişilebilir) */}
+        {!hideLangSwitch && (
         <div
           className="inline-flex items-center gap-0.5 p-0.5 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)] shrink-0"
           role="group"
@@ -229,6 +232,7 @@ export function BirthForm({
             );
           })}
         </div>
+        )}
       </div>
 
       <div className="space-y-4">
