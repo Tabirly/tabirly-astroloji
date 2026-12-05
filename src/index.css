@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+:root {
+  /* Tabirly Astroloji — Tek noktadan özelleştirilebilir renk ve tipografi değişkenleri */
+  --bg-page: #f9f9f7;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f2f2ee;
+  --bg-hover: #eaeae4;
+
+  --border-hairline: #e2e2dc;
+  --border-strong: #c9c8c0;
+
+  --text-primary: #141413;
+  --text-secondary: #52514d;
+  --text-muted: #706e68;
+
+  --accent-primary: #1d3557;
+  --accent-primary-hover: #142640;
+  --accent-primary-contrast: #ffffff;
+  --accent-primary-soft: #eef2f7;
+
+  --accent-brass: #9a7434;
+  --accent-brass-soft: #f6f1e7;
+
+  --aspect-harmonic: #2f6652;
+  --aspect-challenging: #a63d40;
+  --aspect-conjunction: #1d3557;
+
+  --element-fire: #9a4528;
+  --element-earth: #4e6645;
+  --element-air: #2d587a;
+  --element-water: #2c4a6b;
+
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    line-height: 1.6;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .font-data {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  button,
+  a,
+  input,
+  select {
+    outline-color: var(--accent-primary);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
