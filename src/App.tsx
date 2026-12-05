@@ -53,13 +53,21 @@ function getInitialLang(): Lang {
   return 'tr';
 }
 
-export default function App() {
+export interface AppProps {
+  /** Sayfa içine (shadow DOM) gömülü çalışırken dışarıdan verilen dil */
+  initialLang?: Lang;
+  /** true: WordPress sayfasının içinde gömülü çalışıyor (başlık/altbilgi gizli, belge başlığına dokunulmaz) */
+  inline?: boolean;
+}
+
+export default function App({ initialLang, inline = false }: AppProps = {}) {
   const isEmbed = useMemo(() => {
+    if (inline) return true;
     const params = new URLSearchParams(window.location.search);
     return params.get('embed') === '1';
-  }, []);
+  }, [inline]);
 
-  const [lang, setLang] = useState<Lang>(getInitialLang);
+  const [lang, setLang] = useState<Lang>(() => initialLang ?? getInitialLang());
   const [birthInput, setBirthInput] = useState<BirthInput>(DEFAULT_BIRTH_INPUT);
   const [hasCalculated, setHasCalculated] = useState(false);
   const [selectedBodyId, setSelectedBodyId] = useState<BodyId | null>(null);
@@ -88,13 +96,20 @@ export default function App() {
 
   // Aktif dili HTML belgesiyle senkronize et
   useEffect(() => {
+    if (inline) return;
     document.documentElement.lang = lang;
     document.title = copy.docTitle;
-  }, [lang, copy.docTitle]);
+  }, [inline, lang, copy.docTitle]);
+
+  // Shadow DOM içinde de çalışan id araması
+  function findById(id: string): HTMLElement | null {
+    const root = rootRef.current?.getRootNode() as Document | ShadowRoot | undefined;
+    return root?.getElementById?.(id) ?? document.getElementById(id);
+  }
 
   // ?embed=1 modunda WordPress üst sayfasına otomatik yükseklik bildirimi
   useEffect(() => {
-    if (!isEmbed || !rootRef.current) return;
+    if (!isEmbed || inline || !rootRef.current) return;
 
     let rafId = 0;
     const notifyHeight = () => {
@@ -151,7 +166,7 @@ export default function App() {
     setShowTransitsOnWheel(false);
     setTransitDate(getTodayDateString());
     setTransitTime(getCurrentTimeString());
-    const formSection = document.getElementById('hesaplayici');
+    const formSection = findById('hesaplayici');
     formSection?.scrollIntoView({ behavior: 'smooth' });
   }
 
@@ -159,7 +174,7 @@ export default function App() {
     setShowTransitsOnWheel((prev) => {
       const next = !prev;
       if (next) {
-        const wheelSection = document.getElementById('hesaplayici');
+        const wheelSection = findById('hesaplayici');
         wheelSection?.scrollIntoView({ behavior: 'smooth' });
       }
       return next;
@@ -167,7 +182,7 @@ export default function App() {
   }
 
   return (
-    <div ref={rootRef} className="min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)]">
+    <div ref={rootRef} className={`${inline ? '' : 'min-h-screen '}bg-[var(--bg-page)] text-[var(--text-primary)]`}>
       {!isEmbed && (
         <header className="bg-[var(--bg-surface)] border-b border-[var(--border-hairline)]">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
@@ -240,6 +255,7 @@ export default function App() {
             <BirthForm
               lang={lang}
               onLangChange={setLang}
+              hideLangSwitch={inline}
               value={birthInput}
               resolvedTime={chart.resolvedTime}
               onSubmit={handleSubmit}

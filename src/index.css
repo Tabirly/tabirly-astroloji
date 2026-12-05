@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-:root {
+:root,
+:host {
   /* Tabirly Astroloji — Tek noktadan özelleştirilebilir renk ve tipografi değişkenleri */
   --bg-page: #f9f9f7;
   --bg-surface: #ffffff;
